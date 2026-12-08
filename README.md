@@ -8,9 +8,9 @@ Entry for [The Daily Solana Research Formula](https://make.fun/bounty/u-cukimbek
 
 ## The entry
 
-> 06:00 UTC daily + 15-min checks. 1) Ingest Pyth SOL/USD, Helius whale txns + Solscan mints, Birdeye DEX volume, DefiLlama TVL, LunarCrush sentiment into Postgres. 2) Score 0-2 each: price z>2 vs 30d, TVL +5% d/d, whale net buy >$1M, sentiment +50% w/w; GPT-4o writes the one-line thesis. 3) Act only when 2+ signals agree; else log and wait. 4) Alert Telegram #sol-desk, PagerDuty if 3+ signals or SOL -10% in 1h; dedupe 4h per signal, digest 20:00 UTC. 5) Retry 3x backoff, cache last good; missing feed = DEGRADED flag + page on-call; Helius 10 req/s, <$40/mo.
+> 06:00 UTC daily + 15-min checks. 1) Ingest Pyth SOL/USD, Helius whale txns + Solscan mints, Birdeye DEX volume, DefiLlama TVL, LunarCrush sentiment into Postgres. 2) Score 0-2 each (2 = triggered): price z>2 vs 30d, TVL +5% d/d, whale net buy >$1M, sentiment +50% w/w; GPT-4o writes the one-line thesis. 3) Act only when 2+ signals trigger; else log and wait. 4) Alert Telegram #sol-desk, PagerDuty if 3+ triggered or SOL -10% in 1h; dedupe 4h per signal, digest 20:00 UTC. 5) Retry 3x backoff, cache last good; missing feed = DEGRADED flag + page on-call; Helius 10 req/s, <$40/mo.
 
-562 characters, 562 bytes, five ordered steps, no padding.
+582 characters, 582 bytes, five ordered steps, no padding.
 
 ## Why it wins
 

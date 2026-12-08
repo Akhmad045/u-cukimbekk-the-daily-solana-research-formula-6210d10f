@@ -7,15 +7,24 @@ make.fun bounty u-cukimbekk-the-daily-solana-research-formula-6210d10f
 Writes the picked daily research formula to /output/entry.txt (no
 trailing newline). Gate: 1-600 UTF-8 characters, not only whitespace.
 
-Pick (562 chars, 562 bytes, all ASCII):
+Pick (582 chars, 582 bytes, all ASCII):
   06:00 UTC daily + 15-min checks. 1) Ingest Pyth SOL/USD, Helius whale
   txns + Solscan mints, Birdeye DEX volume, DefiLlama TVL, LunarCrush
-  sentiment into Postgres. 2) Score 0-2 each: price z>2 vs 30d, TVL +5%
-  d/d, whale net buy >$1M, sentiment +50% w/w; GPT-4o writes the one-line
-  thesis. 3) Act only when 2+ signals agree; else log and wait. 4) Alert
-  Telegram #sol-desk, PagerDuty if 3+ signals or SOL -10% in 1h; dedupe
-  4h per signal, digest 20:00 UTC. 5) Retry 3x backoff, cache last good;
-  missing feed = DEGRADED flag + page on-call; Helius 10 req/s, <$40/mo.
+  sentiment into Postgres. 2) Score 0-2 each (2 = triggered): price z>2
+  vs 30d, TVL +5% d/d, whale net buy >$1M, sentiment +50% w/w; GPT-4o
+  writes the one-line thesis. 3) Act only when 2+ signals trigger; else
+  log and wait. 4) Alert Telegram #sol-desk, PagerDuty if 3+ triggered
+  or SOL -10% in 1h; dedupe 4h per signal, digest 20:00 UTC. 5) Retry 3x
+  backoff, cache last good; missing feed = DEGRADED flag + page on-call;
+  Helius 10 req/s, <$40/mo.
+
+Revision: the first draft said "Score 0-2 each" and "2+ signals agree"
+without defining what counts as a signal, so a reader could not tell
+whether a signal scoring 1 counts toward the 2-of-4 rule or the PagerDuty
+threshold. The revision defines it: 2 = triggered, and the agreement and
+PagerDuty rules count triggered signals only. That removes the one
+ambiguity a quantitative reviewer could have used against the formula
+under criterion 3 (what the trigger signals are).
 
 Twelve variants were drafted and pairwise-compared against the judge
 brief (ordered steps first, then named sources/tools, then the daily
@@ -28,7 +37,7 @@ never says what a score means in dollars or percent; V5's Prophet
 24h-range forecast lost because it spends characters on a forecast
 that does not drive any alert; the short variants (V7/V8/V12, 329-380
 chars) lost because they under-cover criteria 2 and 5. The pick covers
-all five judge criteria in 562 chars: six named sources plus Postgres
+all five judge criteria in 582 chars: six named sources plus Postgres
 and GPT-4o with each one's role, an explicit daily loop with a quiet-day
 rule ("else log and wait"), tiered routing with 4h dedupe and a digest,
 and retry/cache/DEGRADED fail-loud behaviour with a rate limit and a
@@ -42,12 +51,12 @@ import sys
 ENTRY = (
     "06:00 UTC daily + 15-min checks. 1) Ingest Pyth SOL/USD, Helius whale "
     "txns + Solscan mints, Birdeye DEX volume, DefiLlama TVL, LunarCrush "
-    "sentiment into Postgres. 2) Score 0-2 each: price z>2 vs 30d, TVL +5% "
-    "d/d, whale net buy >$1M, sentiment +50% w/w; GPT-4o writes the "
-    "one-line thesis. 3) Act only when 2+ signals agree; else log and "
-    "wait. 4) Alert Telegram #sol-desk, PagerDuty if 3+ signals or SOL "
-    "-10% in 1h; dedupe 4h per signal, digest 20:00 UTC. 5) Retry 3x "
-    "backoff, cache last good; missing feed = DEGRADED flag + page "
+    "sentiment into Postgres. 2) Score 0-2 each (2 = triggered): price z>2 "
+    "vs 30d, TVL +5% d/d, whale net buy >$1M, sentiment +50% w/w; GPT-4o "
+    "writes the one-line thesis. 3) Act only when 2+ signals trigger; else "
+    "log and wait. 4) Alert Telegram #sol-desk, PagerDuty if 3+ triggered "
+    "or SOL -10% in 1h; dedupe 4h per signal, digest 20:00 UTC. 5) Retry "
+    "3x backoff, cache last good; missing feed = DEGRADED flag + page "
     "on-call; Helius 10 req/s, <$40/mo."
 )
 
@@ -67,8 +76,8 @@ def self_test(dest=DEFAULT_DEST):
     data = ENTRY.encode("utf-8")
     if not (1 <= len(ENTRY) <= 600):
         errors.append("pick is %d chars, outside 1-600" % len(ENTRY))
-    if len(data) != 562:
-        errors.append("pick is %d bytes, expected 562" % len(data))
+    if len(data) != 582:
+        errors.append("pick is %d bytes, expected 582" % len(data))
     if not ENTRY.strip():
         errors.append("pick is only whitespace")
     if ENTRY != ENTRY.strip():
